@@ -135,6 +135,18 @@
     gap:8px;
   }
   .ticket-title svg{flex:0 0 auto;}
+  .ticket-title span{flex:1;}
+  .cancel-edit-btn{
+    flex:0 0 auto;
+    background:none;
+    border:none;
+    font-size:12px;
+    font-weight:700;
+    color:var(--stamp);
+    text-decoration:underline;
+    cursor:pointer;
+    padding:2px 4px;
+  }
 
   .field{margin-bottom:14px;}
   .field label{
@@ -507,7 +519,8 @@
     flex:0 0 auto;
     opacity:0.9;
   }
-  .del-btn{
+  .entry-actions{display:flex; gap:2px; align-items:center;}
+  .edit-btn, .del-btn{
     background:none;
     border:none;
     color:var(--text-muted);
@@ -516,6 +529,7 @@
     padding:4px 6px;
     opacity:0.7;
   }
+  .edit-btn:hover{color:var(--gold); opacity:1;}
   .del-btn:hover{color:var(--stamp); opacity:1;}
 
   .empty-state{
@@ -568,10 +582,11 @@
   </header>
 
   <!-- Add entry ticket -->
-  <div class="ticket">
+  <div class="ticket" id="ticketCard">
     <p class="ticket-title">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 8h13a3 3 0 0 1 0 6h-1" stroke="#a94d3f" stroke-width="1.6" stroke-linecap="round"/><path d="M4 8v7a4 4 0 0 0 4 4h4a4 4 0 0 0 4-4V8" stroke="#a94d3f" stroke-width="1.6" stroke-linecap="round"/><path d="M6 4c.5 1 .5 1.6 0 2.4M9.5 4c.5 1 .5 1.6 0 2.4M13 4c.5 1 .5 1.6 0 2.4" stroke="#a94d3f" stroke-width="1.6" stroke-linecap="round"/></svg>
-      新しい一杯を記録する
+      <span id="ticketTitleText">新しい一杯を記録する</span>
+      <button type="button" id="cancelEditBtn" class="cancel-edit-btn" style="display:none;">キャンセル</button>
     </p>
 
     <div class="field">
@@ -658,7 +673,8 @@
     entries: [],
     saving: false,
     tags: [],
-    roast: ''
+    roast: '',
+    editingId: null
   };
 
   const ROAST_LEVELS = [
@@ -986,12 +1002,18 @@
         <div class="entry-side">
           <div class="entry-date">${dateLabel}</div>
           <div class="entry-stamp">${entry.overall}.0</div>
-          <button class="del-btn" data-del="${entry.id}">削除</button>
+          <div class="entry-actions">
+            <button class="edit-btn" data-edit="${entry.id}">編集</button>
+            <button class="del-btn" data-del="${entry.id}">削除</button>
+          </div>
         </div>
       `;
       list.appendChild(el);
     });
 
+    list.querySelectorAll('[data-edit]').forEach(btn=>{
+      btn.addEventListener('click', ()=> startEdit(btn.dataset.edit));
+    });
     list.querySelectorAll('[data-del]').forEach(btn=>{
       btn.addEventListener('click', ()=> deleteEntry(btn.dataset.del));
     });
@@ -1030,49 +1052,15 @@
     });
   }
 
-  // ---- Save new entry ----
+  // ---- Save new entry / edit existing entry ----
   const saveBtn = document.getElementById('saveBtn');
   const shopInput = document.getElementById('shopInput');
   const memoInput = document.getElementById('memoInput');
+  const ticketCard = document.getElementById('ticketCard');
+  const ticketTitleText = document.getElementById('ticketTitleText');
+  const cancelEditBtn = document.getElementById('cancelEditBtn');
 
-  saveBtn.addEventListener('click', async ()=>{
-    const shop = shopInput.value.trim();
-    if(!shop){
-      shopInput.focus();
-      shopInput.style.borderColor = '#a94d3f';
-      return;
-    }
-    if(state.saving) return;
-    state.saving = true;
-    saveBtn.disabled = true;
-    saveBtn.textContent = '記録中…';
-
-    const id = 'e' + Date.now() + Math.random().toString(36).slice(2,7);
-    const entry = {
-      id,
-      shop,
-      date: dateInput.value || today.toISOString().slice(0,10),
-      location: locationInput.value.trim(),
-      roast: state.roast,
-      acidity: state.ratings.acidity,
-      bitterness: state.ratings.bitterness,
-      overall: state.ratings.overall,
-      tags: state.tags.slice(),
-      memo: memoInput.value.trim(),
-      photoCount: state.photoDataUrls.length
-    };
-
-    state.entries.unshift(entry);
-    const ok = await safeSet('coffee_index', JSON.stringify(state.entries));
-    if(state.photoDataUrls.length){
-      await safeSet('coffee_photo_' + id, JSON.stringify(state.photoDataUrls));
-    }
-
-    if(!ok){
-      listArea.insertAdjacentHTML('afterbegin', '<div class="loading">保存に失敗しました。もう一度お試しください。</div>');
-    }
-
-    // reset form
+  function resetForm(){
     shopInput.value = '';
     shopInput.style.borderColor = '';
     memoInput.value = '';
@@ -1088,6 +1076,110 @@
     photoInput.value = '';
     renderPhotoPreview();
     dateInput.value = today.toISOString().slice(0,10);
+  }
+
+  function exitEditMode(){
+    state.editingId = null;
+    ticketTitleText.textContent = '新しい一杯を記録する';
+    cancelEditBtn.style.display = 'none';
+    saveBtn.textContent = '記録する';
+  }
+
+  async function startEdit(id){
+    const entry = state.entries.find(e => e.id === id);
+    if(!entry) return;
+    state.editingId = id;
+
+    shopInput.value = entry.shop || '';
+    shopInput.style.borderColor = '';
+    locationInput.value = entry.location || '';
+    showGeoMsg('');
+    dateInput.value = entry.date || today.toISOString().slice(0,10);
+    state.roast = entry.roast || '';
+    buildRoastPicker();
+    state.ratings = {
+      acidity: entry.acidity || 0,
+      bitterness: entry.bitterness || 0,
+      overall: entry.overall || 0
+    };
+    document.querySelectorAll('.beans').forEach(el => buildBeanPicker(el, el.dataset.rating));
+    state.tags = (entry.tags || []).slice();
+    renderSelectedTags();
+    memoInput.value = entry.memo || '';
+
+    state.photoDataUrls = [];
+    if(getPhotoCount(entry) > 0){
+      const raw = await safeGet('coffee_photo_' + id);
+      if(raw){
+        try{
+          const parsed = JSON.parse(raw);
+          state.photoDataUrls = Array.isArray(parsed) ? parsed.slice(0, MAX_PHOTOS) : [raw];
+        }catch(err){
+          state.photoDataUrls = [raw];
+        }
+      }
+    }
+    renderPhotoPreview();
+
+    ticketTitleText.textContent = '記録を編集する';
+    cancelEditBtn.style.display = '';
+    saveBtn.textContent = '更新する';
+    ticketCard.scrollIntoView({ behavior:'smooth', block:'start' });
+  }
+
+  cancelEditBtn.addEventListener('click', ()=>{
+    exitEditMode();
+    resetForm();
+  });
+
+  saveBtn.addEventListener('click', async ()=>{
+    const shop = shopInput.value.trim();
+    if(!shop){
+      shopInput.focus();
+      shopInput.style.borderColor = '#a94d3f';
+      return;
+    }
+    if(state.saving) return;
+    state.saving = true;
+    saveBtn.disabled = true;
+    saveBtn.textContent = state.editingId ? '更新中…' : '記録中…';
+
+    const entryFields = {
+      shop,
+      date: dateInput.value || today.toISOString().slice(0,10),
+      location: locationInput.value.trim(),
+      roast: state.roast,
+      acidity: state.ratings.acidity,
+      bitterness: state.ratings.bitterness,
+      overall: state.ratings.overall,
+      tags: state.tags.slice(),
+      memo: memoInput.value.trim(),
+      photoCount: state.photoDataUrls.length
+    };
+
+    let id;
+    if(state.editingId){
+      id = state.editingId;
+      const idx = state.entries.findIndex(e => e.id === id);
+      if(idx !== -1) state.entries[idx] = { ...state.entries[idx], ...entryFields, id };
+    } else {
+      id = 'e' + Date.now() + Math.random().toString(36).slice(2,7);
+      state.entries.unshift({ id, ...entryFields });
+    }
+
+    const ok = await safeSet('coffee_index', JSON.stringify(state.entries));
+    if(state.photoDataUrls.length){
+      await safeSet('coffee_photo_' + id, JSON.stringify(state.photoDataUrls));
+    } else {
+      await safeDelete('coffee_photo_' + id);
+    }
+
+    if(!ok){
+      listArea.insertAdjacentHTML('afterbegin', '<div class="loading">保存に失敗しました。もう一度お試しください。</div>');
+    }
+
+    exitEditMode();
+    resetForm();
 
     renderList();
     loadPhotosLazily();
@@ -1096,13 +1188,17 @@
 
     state.saving = false;
     saveBtn.disabled = false;
-    saveBtn.textContent = '記録する';
   });
 
   async function deleteEntry(id){
+    if(!confirm('この記録を削除しますか？')) return;
     state.entries = state.entries.filter(e => e.id !== id);
     await safeSet('coffee_index', JSON.stringify(state.entries));
     await safeDelete('coffee_photo_' + id);
+    if(state.editingId === id){
+      exitEditMode();
+      resetForm();
+    }
     renderList();
     renderTagSuggestions();
     renderLocationSuggestions();
