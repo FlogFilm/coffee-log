@@ -1053,7 +1053,8 @@
     }
     listArea.innerHTML = '<div class="entries" id="entriesList"></div>';
     const list = document.getElementById('entriesList');
-    state.entries.forEach(entry=>{
+    const sortedEntries = state.entries.slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    sortedEntries.forEach(entry=>{
       const el = document.createElement('div');
       el.className = 'entry';
       el.dataset.id = entry.id;
