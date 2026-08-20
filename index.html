@@ -112,6 +112,7 @@
     position:relative;
     margin-bottom:34px;
     padding:20px 20px 18px;
+    overflow:hidden;
     background-image:
       radial-gradient(circle at 0 100%, transparent 9px, var(--paper) 9.5px) top left,
       radial-gradient(circle at 100% 100%, transparent 9px, var(--paper) 9.5px) top right;
@@ -150,6 +151,7 @@
     width:100%;
     max-width:100%;
     min-width:0;
+    box-sizing:border-box;
     border:1px solid rgba(43,33,26,0.18);
     background:rgba(255,255,255,0.5);
     border-radius:8px;
@@ -158,6 +160,10 @@
     font-size:15px;
     color:var(--ink);
     outline:none;
+  }
+  .field input[type="date"]{
+    -webkit-appearance:none;
+    appearance:none;
   }
   .field input:focus, .field textarea:focus{
     border-color:var(--stamp);
