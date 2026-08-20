@@ -553,6 +553,66 @@
     .rating-row .rlabel{width:56px; font-size:12px;}
     .bean-btn svg{width:21px; height:21px;}
   }
+
+  .entry-photo-wrap{cursor:pointer;}
+
+  .lightbox{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(10,7,5,0.92);
+    z-index:1000;
+    align-items:center;
+    justify-content:center;
+  }
+  .lightbox.open{display:flex;}
+  .lightbox-img{
+    max-width:88vw;
+    max-height:82vh;
+    object-fit:contain;
+    border-radius:6px;
+    box-shadow:0 20px 50px rgba(0,0,0,0.5);
+  }
+  .lightbox-close{
+    position:absolute;
+    top:18px; right:18px;
+    width:38px; height:38px;
+    border-radius:50%;
+    background:rgba(255,255,255,0.1);
+    border:none;
+    color:#f7ece6;
+    font-size:24px;
+    line-height:1;
+    cursor:pointer;
+  }
+  .lightbox-nav{
+    position:absolute;
+    top:50%;
+    transform:translateY(-50%);
+    width:44px; height:44px;
+    border-radius:50%;
+    background:rgba(255,255,255,0.1);
+    border:none;
+    color:#f7ece6;
+    font-size:26px;
+    line-height:1;
+    cursor:pointer;
+  }
+  .lightbox-prev{left:12px;}
+  .lightbox-next{right:12px;}
+  .lightbox-nav[hidden], .lightbox-counter[hidden]{display:none;}
+  .lightbox-counter{
+    position:absolute;
+    bottom:22px;
+    left:50%;
+    transform:translateX(-50%);
+    color:#e6dac6;
+    font-size:12px;
+    letter-spacing:0.08em;
+    background:rgba(0,0,0,0.4);
+    padding:4px 12px;
+    border-radius:999px;
+  }
 </style>
 </head>
 <body>
@@ -658,6 +718,14 @@
   <p class="section-label">記録一覧</p>
   <div id="listArea"><div class="loading">読み込み中…</div></div>
 
+</div>
+
+<div class="lightbox" id="lightbox">
+  <button type="button" class="lightbox-close" id="lightboxClose" aria-label="閉じる">&times;</button>
+  <button type="button" class="lightbox-nav lightbox-prev" id="lightboxPrev" aria-label="前の写真">&#8249;</button>
+  <img class="lightbox-img" id="lightboxImg" alt="">
+  <button type="button" class="lightbox-nav lightbox-next" id="lightboxNext" aria-label="次の写真">&#8250;</button>
+  <div class="lightbox-counter" id="lightboxCounter"></div>
 </div>
 
 <script>
@@ -982,7 +1050,7 @@
       const photoCount = getPhotoCount(entry);
       el.innerHTML = `
         ${photoCount > 0
-          ? `<div class="entry-photo-wrap"><img class="entry-photo" id="photo-${entry.id}" alt="${escapeHtml(entry.shop)}の写真">${photoCount > 1 ? `<span class="entry-photo-count">+${photoCount - 1}</span>` : ''}</div>`
+          ? `<div class="entry-photo-wrap" data-photo-entry="${entry.id}"><img class="entry-photo" id="photo-${entry.id}" alt="${escapeHtml(entry.shop)}の写真">${photoCount > 1 ? `<span class="entry-photo-count">+${photoCount - 1}</span>` : ''}</div>`
           : `<div class="entry-photo placeholder">${cupIcon()}</div>`}
         <div class="entry-body">
           <div class="entry-top">
@@ -1017,7 +1085,72 @@
     list.querySelectorAll('[data-del]').forEach(btn=>{
       btn.addEventListener('click', ()=> deleteEntry(btn.dataset.del));
     });
+    list.querySelectorAll('[data-photo-entry]').forEach(el=>{
+      el.addEventListener('click', ()=> openLightbox(el.dataset.photoEntry));
+    });
   }
+
+  // ---- Photo lightbox ----
+  const lightbox = document.getElementById('lightbox');
+  const lightboxImg = document.getElementById('lightboxImg');
+  const lightboxClose = document.getElementById('lightboxClose');
+  const lightboxPrev = document.getElementById('lightboxPrev');
+  const lightboxNext = document.getElementById('lightboxNext');
+  const lightboxCounter = document.getElementById('lightboxCounter');
+  let lightboxPhotos = [];
+  let lightboxIndex = 0;
+
+  async function openLightbox(entryId){
+    const entry = state.entries.find(e => e.id === entryId);
+    if(!entry) return;
+    const raw = await safeGet('coffee_photo_' + entryId);
+    if(!raw) return;
+    let photos = [];
+    try{
+      const parsed = JSON.parse(raw);
+      photos = Array.isArray(parsed) ? parsed : [raw];
+    }catch(err){
+      photos = [raw];
+    }
+    if(!photos.length) return;
+    lightboxPhotos = photos;
+    lightboxIndex = 0;
+    showLightboxPhoto();
+    lightbox.classList.add('open');
+  }
+
+  function showLightboxPhoto(){
+    lightboxImg.src = lightboxPhotos[lightboxIndex];
+    const multi = lightboxPhotos.length > 1;
+    lightboxPrev.hidden = !multi;
+    lightboxNext.hidden = !multi;
+    lightboxCounter.hidden = !multi;
+    lightboxCounter.textContent = (lightboxIndex + 1) + ' / ' + lightboxPhotos.length;
+  }
+
+  function closeLightbox(){
+    lightbox.classList.remove('open');
+    lightboxImg.src = '';
+  }
+
+  lightboxClose.addEventListener('click', closeLightbox);
+  lightbox.addEventListener('click', (e)=>{
+    if(e.target === lightbox) closeLightbox();
+  });
+  lightboxPrev.addEventListener('click', ()=>{
+    lightboxIndex = (lightboxIndex - 1 + lightboxPhotos.length) % lightboxPhotos.length;
+    showLightboxPhoto();
+  });
+  lightboxNext.addEventListener('click', ()=>{
+    lightboxIndex = (lightboxIndex + 1) % lightboxPhotos.length;
+    showLightboxPhoto();
+  });
+  document.addEventListener('keydown', (e)=>{
+    if(!lightbox.classList.contains('open')) return;
+    if(e.key === 'Escape') closeLightbox();
+    if(e.key === 'ArrowLeft') lightboxPrev.click();
+    if(e.key === 'ArrowRight') lightboxNext.click();
+  });
 
   function getPhotoCount(entry){
     if(typeof entry.photoCount === 'number') return entry.photoCount;
