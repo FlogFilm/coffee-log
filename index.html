@@ -566,7 +566,15 @@
     justify-content:center;
   }
   .lightbox.open{display:flex;}
+  .lightbox-frame{
+    position:relative;
+    display:inline-block;
+    max-width:88vw;
+    max-height:82vh;
+    touch-action:pan-y;
+  }
   .lightbox-img{
+    display:block;
     max-width:88vw;
     max-height:82vh;
     object-fit:contain;
@@ -575,15 +583,16 @@
   }
   .lightbox-close{
     position:absolute;
-    top:18px; right:18px;
-    width:38px; height:38px;
+    top:-14px; right:-14px;
+    width:34px; height:34px;
     border-radius:50%;
-    background:rgba(255,255,255,0.1);
-    border:none;
+    background:var(--stamp);
+    border:2px solid var(--paper);
     color:#f7ece6;
-    font-size:24px;
+    font-size:19px;
     line-height:1;
     cursor:pointer;
+    z-index:2;
   }
   .lightbox-nav{
     position:absolute;
@@ -721,9 +730,11 @@
 </div>
 
 <div class="lightbox" id="lightbox">
-  <button type="button" class="lightbox-close" id="lightboxClose" aria-label="閉じる">&times;</button>
   <button type="button" class="lightbox-nav lightbox-prev" id="lightboxPrev" aria-label="前の写真">&#8249;</button>
-  <img class="lightbox-img" id="lightboxImg" alt="">
+  <div class="lightbox-frame" id="lightboxFrame">
+    <img class="lightbox-img" id="lightboxImg" alt="">
+    <button type="button" class="lightbox-close" id="lightboxClose" aria-label="閉じる">&times;</button>
+  </div>
   <button type="button" class="lightbox-nav lightbox-next" id="lightboxNext" aria-label="次の写真">&#8250;</button>
   <div class="lightbox-counter" id="lightboxCounter"></div>
 </div>
@@ -1092,6 +1103,7 @@
 
   // ---- Photo lightbox ----
   const lightbox = document.getElementById('lightbox');
+  const lightboxFrame = document.getElementById('lightboxFrame');
   const lightboxImg = document.getElementById('lightboxImg');
   const lightboxClose = document.getElementById('lightboxClose');
   const lightboxPrev = document.getElementById('lightboxPrev');
@@ -1145,6 +1157,23 @@
     lightboxIndex = (lightboxIndex + 1) % lightboxPhotos.length;
     showLightboxPhoto();
   });
+
+  let touchStartX = null;
+  let touchStartY = null;
+  lightboxFrame.addEventListener('touchstart', (e)=>{
+    if(e.touches.length !== 1) return;
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+  }, { passive:true });
+  lightboxFrame.addEventListener('touchend', (e)=>{
+    if(touchStartX === null || lightboxPhotos.length < 2) return;
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    const dy = e.changedTouches[0].clientY - touchStartY;
+    touchStartX = null;
+    if(Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
+    if(dx < 0) lightboxNext.click(); else lightboxPrev.click();
+  });
+
   document.addEventListener('keydown', (e)=>{
     if(!lightbox.classList.contains('open')) return;
     if(e.key === 'Escape') closeLightbox();
