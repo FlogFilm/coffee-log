@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<title>珈琲手帖</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#17120f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="珈琲手帖">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#17120f;
+    --bg-2:#1e1712;
+    --surface:#241c17;
+    --paper:#efe6d8;
+    --paper-2:#e6dac6;
+    --ink:#2b211a;
+    --ink-soft:#5b4c3c;
+    --text:#ede3d0;
+    --text-muted:#b8a98c;
+    --gold:#c99a4b;
+    --gold-soft:#8a723f;
+    --stamp:#a94d3f;
+    --border:rgba(237,227,208,0.12);
+    --shadow:0 14px 30px rgba(0,0,0,0.4);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse at 20% -10%, #241a12 0%, transparent 55%),
+      radial-gradient(ellipse at 90% 10%, #1c140f 0%, transparent 50%),
+      var(--bg);
+    color:var(--text);
+    font-family:'Zen Kaku Gothic New', sans-serif;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{
+    max-width:520px;
+    margin:0 auto;
+    padding:28px 18px 80px;
+  }
+
+  /* ---- Header ---- */
+  header{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    margin-bottom:22px;
+    padding-bottom:16px;
+    border-bottom:1px solid var(--border);
+  }
+  .header-mark{
+    flex:0 0 auto;
+    width:60px; height:60px;
+    border-radius:50%;
+    border:1.5px dashed var(--gold-soft);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:rgba(201,154,75,0.05);
+  }
+  .header-mark svg{width:38px; height:38px;}
+  .header-text{flex:1; min-width:0;}
+  .brand-eyebrow{
+    font-size:11px;
+    letter-spacing:0.32em;
+    color:var(--gold);
+    font-weight:700;
+    margin-bottom:6px;
+  }
+  h1{
+    font-family:'Shippori Mincho', serif;
+    font-weight:800;
+    font-size:30px;
+    margin:0;
+    letter-spacing:0.04em;
+    color:var(--text);
+  }
+  .count-badge{
+    text-align:right;
+    font-family:'Shippori Mincho', serif;
+  }
+  .count-badge .num{
+    font-size:26px;
+    font-weight:600;
+    color:var(--gold);
+    line-height:1;
+    display:block;
+  }
+  .count-badge .label{
+    font-size:10px;
+    color:var(--text-muted);
+    letter-spacing:0.1em;
+  }
+
+  /* ---- Add form (ticket / stamp card) ---- */
+  .ticket{
+    background:var(--paper);
+    color:var(--ink);
+    border-radius:14px;
+    box-shadow:var(--shadow);
+    position:relative;
+    margin-bottom:34px;
+    padding:20px 20px 18px;
+    background-image:
+      radial-gradient(circle at 0 100%, transparent 9px, var(--paper) 9.5px) top left,
+      radial-gradient(circle at 100% 100%, transparent 9px, var(--paper) 9.5px) top right;
+  }
+  .ticket::before{
+    content:'';
+    position:absolute;
+    left:14px; right:14px; bottom:-1px;
+    height:0;
+    border-top:2px dashed rgba(43,33,26,0.22);
+  }
+  .ticket-title{
+    font-family:'Shippori Mincho', serif;
+    font-size:15px;
+    font-weight:600;
+    color:var(--ink-soft);
+    margin:0 0 14px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .ticket-title svg{flex:0 0 auto;}
+
+  .field{margin-bottom:14px;}
+  .field label{
+    display:block;
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:0.06em;
+    color:var(--ink-soft);
+    margin-bottom:6px;
+  }
+  .field input[type="text"],
+  .field input[type="date"],
+  .field textarea{
+    width:100%;
+    border:1px solid rgba(43,33,26,0.18);
+    background:rgba(255,255,255,0.5);
+    border-radius:8px;
+    padding:10px 12px;
+    font-family:'Zen Kaku Gothic New', sans-serif;
+    font-size:15px;
+    color:var(--ink);
+    outline:none;
+  }
+  .field input:focus, .field textarea:focus{
+    border-color:var(--stamp);
+    background:#fff;
+  }
+  .field textarea{resize:vertical; min-height:44px;}
+
+  .row2{display:flex; gap:12px;}
+  .row2 .field{flex:1; margin-bottom:14px;}
+
+  .loc-row{display:flex; gap:8px;}
+  .loc-row input{flex:1;}
+  .geo-btn{
+    flex:0 0 auto;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:38px;
+    border:1px solid rgba(43,33,26,0.18);
+    background:rgba(255,255,255,0.5);
+    border-radius:8px;
+    cursor:pointer;
+  }
+  .geo-btn svg{width:16px; height:16px;}
+  .geo-btn.busy svg{animation:spin 1s linear infinite;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  .geo-msg{font-size:11px; color:var(--stamp); margin-top:5px;}
+
+  .chip-field .chip-input-row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    align-items:center;
+    border:1px solid rgba(43,33,26,0.18);
+    background:rgba(255,255,255,0.5);
+    border-radius:8px;
+    padding:7px 9px;
+  }
+  .chip-field .chip-input-row:focus-within{
+    border-color:var(--stamp);
+    background:#fff;
+  }
+  .chip-field input[type="text"]{
+    border:none !important;
+    background:transparent !important;
+    flex:1;
+    min-width:80px;
+    padding:3px 2px !important;
+  }
+  .selected-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    background:var(--stamp);
+    color:#f7ece6;
+    border-radius:999px;
+    padding:4px 6px 4px 11px;
+    font-size:12px;
+    white-space:nowrap;
+  }
+  .selected-chip button{
+    background:none;
+    border:none;
+    color:#f7ece6;
+    opacity:0.75;
+    cursor:pointer;
+    font-size:13px;
+    line-height:1;
+    padding:2px;
+  }
+  .suggest-chips{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin-top:8px;
+  }
+  .suggest-chip{
+    background:rgba(43,33,26,0.06);
+    border:1px solid rgba(43,33,26,0.2);
+    color:var(--ink-soft);
+    border-radius:999px;
+    padding:4px 11px;
+    font-size:11.5px;
+    cursor:pointer;
+  }
+  .suggest-chip:active{background:rgba(43,33,26,0.14);}
+
+  .rating-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:12px;
+  }
+  .rating-row .rlabel{
+    font-size:13px;
+    font-weight:700;
+    color:var(--ink-soft);
+    width:64px;
+    flex:0 0 auto;
+  }
+  .roast-field{margin-bottom:16px;}
+  .roast-row{display:flex; flex-wrap:wrap; gap:6px;}
+  .roast-pill{
+    border:2px solid transparent;
+    border-radius:8px;
+    padding:7px 10px;
+    font-size:11.5px;
+    font-weight:700;
+    cursor:pointer;
+    opacity:0.48;
+    transition:opacity .15s, border-color .15s;
+  }
+  .roast-pill.active{
+    opacity:1;
+    border-color:var(--stamp);
+  }
+  .beans{display:flex; gap:4px;}
+  .bean-btn{
+    background:none;
+    border:none;
+    padding:2px;
+    cursor:pointer;
+    line-height:0;
+  }
+  .bean-btn svg{width:24px; height:24px; transition:transform .12s ease;}
+  .bean-btn:active svg{transform:scale(0.85);}
+
+  .photo-row{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:16px;
+  }
+  .photo-btn{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    background:rgba(43,33,26,0.06);
+    border:1px dashed rgba(43,33,26,0.28);
+    border-radius:8px;
+    padding:9px 14px;
+    font-size:13px;
+    font-weight:700;
+    color:var(--ink-soft);
+    cursor:pointer;
+  }
+  .photo-preview{
+    width:44px; height:44px;
+    border-radius:8px;
+    object-fit:cover;
+    border:1px solid rgba(43,33,26,0.2);
+  }
+  .photo-clear{
+    font-size:12px;
+    color:var(--stamp);
+    background:none;
+    border:none;
+    cursor:pointer;
+    text-decoration:underline;
+  }
+
+  .submit-btn{
+    width:100%;
+    background:var(--stamp);
+    color:#f7ece6;
+    border:none;
+    border-radius:9px;
+    padding:13px;
+    font-size:15px;
+    font-weight:700;
+    font-family:'Zen Kaku Gothic New', sans-serif;
+    letter-spacing:0.04em;
+    cursor:pointer;
+    box-shadow:0 6px 14px rgba(169,77,63,0.35);
+  }
+  .submit-btn:active{transform:translateY(1px);}
+  .submit-btn:disabled{opacity:0.5; cursor:not-allowed;}
+
+  /* ---- Entries list ---- */
+  .section-label{
+    font-size:11px;
+    letter-spacing:0.18em;
+    color:var(--text-muted);
+    font-weight:700;
+    margin:0 0 14px 2px;
+  }
+  .entries{display:flex; flex-direction:column; gap:14px;}
+
+  .entry{
+    display:flex;
+    gap:14px;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:14px;
+    position:relative;
+  }
+  .entry-photo{
+    width:64px; height:64px;
+    border-radius:9px;
+    object-fit:cover;
+    flex:0 0 auto;
+    background:linear-gradient(135deg,#3a2c20,#241c17);
+  }
+  .entry-photo.placeholder{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .entry-body{flex:1; min-width:0;}
+  .entry-top{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:8px;
+  }
+  .entry-shop{
+    font-family:'Shippori Mincho', serif;
+    font-size:16px;
+    font-weight:600;
+    color:var(--text);
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+  .entry-date{
+    font-size:11px;
+    color:var(--text-muted);
+    flex:0 0 auto;
+  }
+  .entry-meta{
+    display:flex;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-top:3px;
+  }
+  .entry-location{
+    display:flex;
+    align-items:center;
+    gap:3px;
+    font-size:11px;
+    color:var(--gold);
+  }
+  .entry-location svg{width:11px; height:11px; flex:0 0 auto;}
+  .entry-roast-badge{
+    font-size:9.5px;
+    font-weight:700;
+    padding:2px 8px;
+    border-radius:999px;
+  }
+  .entry-ratings{
+    display:flex;
+    gap:14px;
+    margin-top:8px;
+  }
+  .mini-rating{display:flex; align-items:center; gap:4px;}
+  .mini-rating .rname{font-size:10px; color:var(--text-muted); letter-spacing:0.04em;}
+  .mini-beans{display:flex; gap:1px;}
+  .mini-beans svg{width:11px; height:11px;}
+  .entry-memo{
+    margin-top:8px;
+    font-size:12.5px;
+    color:var(--text-muted);
+    line-height:1.5;
+    overflow:hidden;
+    display:-webkit-box;
+    -webkit-line-clamp:2;
+    -webkit-box-orient:vertical;
+  }
+  .entry-tags{
+    display:flex;
+    flex-wrap:wrap;
+    gap:5px;
+    margin-top:8px;
+  }
+  .entry-tag{
+    background:rgba(201,154,75,0.14);
+    color:var(--gold);
+    border-radius:999px;
+    padding:2px 9px;
+    font-size:10.5px;
+  }
+  .entry-stamp{
+    position:absolute;
+    top:10px; right:10px;
+    width:34px; height:34px;
+    border-radius:50%;
+    border:1.5px dashed var(--gold-soft);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    transform:rotate(-9deg);
+    font-family:'Shippori Mincho', serif;
+    font-weight:700;
+    font-size:13px;
+    color:var(--gold);
+    flex:0 0 auto;
+    opacity:0.9;
+  }
+  .del-btn{
+    position:absolute;
+    bottom:10px; right:10px;
+    background:none;
+    border:none;
+    color:var(--text-muted);
+    font-size:11px;
+    cursor:pointer;
+    padding:4px 6px;
+    opacity:0.7;
+  }
+  .del-btn:hover{color:var(--stamp); opacity:1;}
+
+  .empty-state{
+    text-align:center;
+    padding:40px 20px;
+    color:var(--text-muted);
+    font-size:13px;
+    line-height:1.8;
+  }
+  .empty-state svg{margin-bottom:10px;}
+
+  .loading{
+    text-align:center;
+    color:var(--text-muted);
+    font-size:12px;
+    padding:30px 0;
+    letter-spacing:0.08em;
+  }
+
+  @media (max-width:380px){
+    .rating-row .rlabel{width:56px; font-size:12px;}
+    .bean-btn svg{width:21px; height:21px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="header-mark">
+      <svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M16 4c-1.6 1.7-1.6 2.7 0 4.4M22 3c-1.6 1.7-1.6 2.7 0 4.4M28 4c-1.6 1.7-1.6 2.7 0 4.4" stroke="#c99a4b" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M9 15h20a4.5 4.5 0 0 1 0 9h-1.4" stroke="#c99a4b" stroke-width="1.7" stroke-linecap="round"/>
+        <path d="M9 15v10.5A6.5 6.5 0 0 0 15.5 32h5A6.5 6.5 0 0 0 27 25.5V15" stroke="#c99a4b" stroke-width="1.7" stroke-linecap="round"/>
+        <path d="M6.5 34.5h24" stroke="#8a723f" stroke-width="1.4" stroke-linecap="round"/>
+        <g transform="translate(30,28) rotate(18)">
+          <ellipse cx="0" cy="0" rx="5.2" ry="6.8" fill="#a94d3f"/>
+          <path d="M0 -6.2C0 -6.2 -1.9 -2 -1.9 0S0 6.2 0 6.2" stroke="#17120f" stroke-opacity="0.35" stroke-width="1" stroke-linecap="round"/>
+        </g>
+      </svg>
+    </div>
+    <div class="header-text">
+      <div class="brand-eyebrow">COFFEE LOG</div>
+      <h1>珈琲手帖</h1>
+    </div>
+    <div class="count-badge">
+      <span class="num" id="countNum">0</span>
+      <span class="label">杯の記録</span>
+    </div>
+  </header>
+
+  <!-- Add entry ticket -->
+  <div class="ticket">
+    <p class="ticket-title">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 8h13a3 3 0 0 1 0 6h-1" stroke="#a94d3f" stroke-width="1.6" stroke-linecap="round"/><path d="M4 8v7a4 4 0 0 0 4 4h4a4 4 0 0 0 4-4V8" stroke="#a94d3f" stroke-width="1.6" stroke-linecap="round"/><path d="M6 4c.5 1 .5 1.6 0 2.4M9.5 4c.5 1 .5 1.6 0 2.4M13 4c.5 1 .5 1.6 0 2.4" stroke="#a94d3f" stroke-width="1.6" stroke-linecap="round"/></svg>
+      新しい一杯を記録する
+    </p>
+
+    <div class="field">
+      <label for="shopInput">店名</label>
+      <input type="text" id="shopInput" placeholder="例）猿田彦珈琲" autocomplete="off">
+    </div>
+
+    <div class="field">
+      <label for="locationInput">エリア</label>
+      <div class="loc-row">
+        <input type="text" id="locationInput" placeholder="例）中目黒" autocomplete="off">
+        <button type="button" class="geo-btn" id="geoBtn" aria-label="現在地から入力">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 21s7-6.3 7-11.5A7 7 0 0 0 5 9.5C5 14.7 12 21 12 21z" stroke="#5b4c3c" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="9.5" r="2.3" stroke="#5b4c3c" stroke-width="1.6"/></svg>
+        </button>
+      </div>
+      <div class="geo-msg" id="geoMsg" style="display:none;"></div>
+      <div class="suggest-chips" id="locationChips"></div>
+    </div>
+
+    <div class="row2">
+      <div class="field">
+        <label for="dateInput">日付</label>
+        <input type="date" id="dateInput">
+      </div>
+    </div>
+
+    <div class="field roast-field">
+      <label>焙煎度</label>
+      <div class="roast-row" id="roastRow"></div>
+    </div>
+
+    <div class="rating-row">
+      <span class="rlabel">酸味</span>
+      <div class="beans" data-rating="acidity"></div>
+    </div>
+    <div class="rating-row">
+      <span class="rlabel">苦み</span>
+      <div class="beans" data-rating="bitterness"></div>
+    </div>
+    <div class="rating-row">
+      <span class="rlabel">総合評価</span>
+      <div class="beans" data-rating="overall"></div>
+    </div>
+
+    <div class="field chip-field">
+      <label for="tagInput">産地・種類</label>
+      <div class="chip-input-row" id="tagChipRow">
+        <input type="text" id="tagInput" placeholder="例）エチオピア（Enterで追加）" autocomplete="off">
+      </div>
+      <div class="suggest-chips" id="tagChips"></div>
+    </div>
+
+    <div class="photo-row" id="photoRow">
+      <button type="button" class="photo-btn" id="photoBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" stroke="#5b4c3c" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.3" stroke="#5b4c3c" stroke-width="1.6"/></svg>
+        写真を追加
+      </button>
+      <input type="file" id="photoInput" accept="image/*" capture="environment" style="display:none">
+    </div>
+
+    <div class="field">
+      <label for="memoInput">メモ（任意）</label>
+      <textarea id="memoInput" placeholder="香り、雰囲気、次に頼みたいものなど"></textarea>
+    </div>
+
+    <button class="submit-btn" id="saveBtn">記録する</button>
+  </div>
+
+  <p class="section-label">記録一覧</p>
+  <div id="listArea"><div class="loading">読み込み中…</div></div>
+
+</div>
+
+<script>
+(function(){
+  const BEAN_FILLED = (color) => `<svg viewBox="0 0 24 24" fill="none"><ellipse cx="12" cy="12" rx="8.5" ry="10.5" fill="${color}"/><path d="M12 2.2C12 2.2 9 8 9 12s3 9.8 3 9.8" stroke="${'#17120f'}" stroke-opacity="0.35" stroke-width="1.3" stroke-linecap="round"/></svg>`;
+  const BEAN_EMPTY = `<svg viewBox="0 0 24 24" fill="none"><ellipse cx="12" cy="12" rx="8.2" ry="10.2" stroke="#8a723f" stroke-opacity="0.55" stroke-width="1.4"/></svg>`;
+
+  const state = {
+    ratings: { acidity: 0, bitterness: 0, overall: 0 },
+    photoDataUrl: null,
+    entries: [],
+    saving: false,
+    tags: [],
+    roast: ''
+  };
+
+  const ROAST_LEVELS = [
+    { label:'浅煎り',   bg:'#e8c98c', text:'#2b211a' },
+    { label:'中浅煎り', bg:'#d3a968', text:'#2b211a' },
+    { label:'中煎り',   bg:'#b8874c', text:'#2b211a' },
+    { label:'中深煎り', bg:'#8c5f34', text:'#f7ece6' },
+    { label:'深煎り',   bg:'#5a3a20', text:'#f7ece6' }
+  ];
+  function roastColor(label){
+    return ROAST_LEVELS.find(l => l.label === label) || { bg:'#8c5f34', text:'#f7ece6' };
+  }
+
+  const dateInput = document.getElementById('dateInput');
+  const today = new Date();
+  dateInput.value = today.toISOString().slice(0,10);
+
+  // ---- Build bean rating pickers ----
+  function buildBeanPicker(container, key){
+    container.innerHTML = '';
+    for(let i=1;i<=5;i++){
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'bean-btn';
+      btn.setAttribute('aria-label', `${key} ${i}`);
+      btn.innerHTML = i <= state.ratings[key] ? BEAN_FILLED('#a94d3f') : BEAN_EMPTY;
+      btn.addEventListener('click', ()=>{
+        state.ratings[key] = (state.ratings[key] === i) ? 0 : i;
+        buildBeanPicker(container, key);
+      });
+      container.appendChild(btn);
+    }
+  }
+  document.querySelectorAll('.beans').forEach(el => buildBeanPicker(el, el.dataset.rating));
+
+  function buildRoastPicker(){
+    const row = document.getElementById('roastRow');
+    row.innerHTML = '';
+    ROAST_LEVELS.forEach(level=>{
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'roast-pill' + (state.roast === level.label ? ' active' : '');
+      btn.style.background = level.bg;
+      btn.style.color = level.text;
+      btn.textContent = level.label;
+      btn.addEventListener('click', ()=>{
+        state.roast = (state.roast === level.label) ? '' : level.label;
+        buildRoastPicker();
+      });
+      row.appendChild(btn);
+    });
+  }
+  buildRoastPicker();
+
+  function miniBeans(value){
+    let out = '';
+    for(let i=1;i<=5;i++){
+      out += i <= value ? BEAN_FILLED('#c99a4b') : BEAN_EMPTY;
+    }
+    return out;
+  }
+
+  // ---- Photo capture + compression ----
+  const photoBtn = document.getElementById('photoBtn');
+  const photoInput = document.getElementById('photoInput');
+  const photoRow = document.getElementById('photoRow');
+
+  photoBtn.addEventListener('click', ()=> photoInput.click());
+
+  photoInput.addEventListener('change', (e)=>{
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev)=>{
+      const img = new Image();
+      img.onload = ()=>{
+        const maxDim = 720;
+        let { width, height } = img;
+        if(width > height && width > maxDim){ height = height * (maxDim/width); width = maxDim; }
+        else if(height > maxDim){ width = width * (maxDim/height); height = maxDim; }
+        const canvas = document.createElement('canvas');
+        canvas.width = width; canvas.height = height;
+        canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+        state.photoDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+        renderPhotoPreview();
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  function renderPhotoPreview(){
+    photoRow.innerHTML = '';
+    if(state.photoDataUrl){
+      const img = document.createElement('img');
+      img.className = 'photo-preview';
+      img.src = state.photoDataUrl;
+      const clear = document.createElement('button');
+      clear.className = 'photo-clear';
+      clear.type = 'button';
+      clear.textContent = '削除';
+      clear.addEventListener('click', ()=>{
+        state.photoDataUrl = null;
+        photoInput.value = '';
+        renderPhotoPreview();
+      });
+      photoRow.appendChild(img);
+      photoRow.appendChild(clear);
+    } else {
+      photoRow.appendChild(photoBtn);
+      photoRow.appendChild(photoInput);
+    }
+  }
+
+  // ---- Tag chips (産地・種類) ----
+  const tagInput = document.getElementById('tagInput');
+  const tagChipRow = document.getElementById('tagChipRow');
+  const tagChipsSuggest = document.getElementById('tagChips');
+
+  function renderSelectedTags(){
+    tagChipRow.querySelectorAll('.selected-chip').forEach(el => el.remove());
+    state.tags.forEach(tag=>{
+      const chip = document.createElement('span');
+      chip.className = 'selected-chip';
+      chip.innerHTML = `${escapeHtml(tag)} <button type="button" aria-label="削除">&times;</button>`;
+      chip.querySelector('button').addEventListener('click', ()=>{
+        state.tags = state.tags.filter(t => t !== tag);
+        renderSelectedTags();
+        renderTagSuggestions();
+      });
+      tagChipRow.insertBefore(chip, tagInput);
+    });
+  }
+
+  function addTag(raw){
+    const tag = raw.trim();
+    if(!tag || state.tags.includes(tag)) return;
+    state.tags.push(tag);
+    tagInput.value = '';
+    renderSelectedTags();
+    renderTagSuggestions();
+  }
+
+  tagInput.addEventListener('keydown', (e)=>{
+    if(e.key === 'Enter' || e.key === ','){
+      e.preventDefault();
+      addTag(tagInput.value);
+    }
+  });
+  tagInput.addEventListener('blur', ()=>{
+    if(tagInput.value.trim()) addTag(tagInput.value);
+  });
+
+  function renderTagSuggestions(){
+    const freq = {};
+    state.entries.forEach(en => (en.tags||[]).forEach(t => { freq[t] = (freq[t]||0) + 1; }));
+    const top = Object.keys(freq)
+      .filter(t => !state.tags.includes(t))
+      .sort((a,b)=> freq[b]-freq[a])
+      .slice(0, 8);
+    tagChipsSuggest.innerHTML = '';
+    top.forEach(t=>{
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'suggest-chip';
+      chip.textContent = t;
+      chip.addEventListener('click', ()=> addTag(t));
+      tagChipsSuggest.appendChild(chip);
+    });
+  }
+
+  // ---- Location field + suggestions ----
+  const locationInput = document.getElementById('locationInput');
+  const locationChipsEl = document.getElementById('locationChips');
+  const geoBtn = document.getElementById('geoBtn');
+  const geoMsg = document.getElementById('geoMsg');
+
+  function renderLocationSuggestions(){
+    const seen = [];
+    for(const en of state.entries){
+      if(en.location && !seen.includes(en.location)) seen.push(en.location);
+      if(seen.length >= 6) break;
+    }
+    locationChipsEl.innerHTML = '';
+    seen.forEach(loc=>{
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'suggest-chip';
+      chip.textContent = loc;
+      chip.addEventListener('click', ()=>{ locationInput.value = loc; });
+      locationChipsEl.appendChild(chip);
+    });
+  }
+
+  function showGeoMsg(text){
+    geoMsg.textContent = text;
+    geoMsg.style.display = text ? 'block' : 'none';
+  }
+
+  geoBtn.addEventListener('click', ()=>{
+    if(!navigator.geolocation){
+      showGeoMsg('この環境では現在地を取得できません。手入力してください。');
+      return;
+    }
+    geoBtn.classList.add('busy');
+    showGeoMsg('');
+    navigator.geolocation.getCurrentPosition(async (pos)=>{
+      try{
+        const { latitude, longitude } = pos.coords;
+        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&accept-language=ja&zoom=14`);
+        const data = await res.json();
+        const a = data.address || {};
+        const label = a.neighbourhood || a.suburb || a.town || a.city_district || a.city || a.village || data.name;
+        if(label){
+          locationInput.value = label;
+        } else {
+          showGeoMsg('地名を取得できませんでした。手入力してください。');
+        }
+      }catch(err){
+        showGeoMsg('地名を取得できませんでした。手入力してください。');
+      }finally{
+        geoBtn.classList.remove('busy');
+      }
+    }, ()=>{
+      geoBtn.classList.remove('busy');
+      showGeoMsg('位置情報を取得できませんでした。手入力してください。');
+    }, { timeout: 8000 });
+  });
+
+  // ---- Storage helpers (LocalStorage — persists per browser/device) ----
+  async function safeGet(key){
+    try{
+      return localStorage.getItem(key);
+    }catch(err){
+      return null;
+    }
+  }
+  async function safeSet(key, value){
+    try{
+      localStorage.setItem(key, value);
+      return true;
+    }catch(err){
+      console.error('storage set failed', err);
+      return false;
+    }
+  }
+  async function safeDelete(key){
+    try{ localStorage.removeItem(key); }catch(err){ /* ignore */ }
+  }
+
+  if('serviceWorker' in navigator){
+    window.addEventListener('load', ()=>{
+      navigator.serviceWorker.register('sw.js').catch(()=>{});
+    });
+  }
+
+  // ---- Load & render ----
+  const listArea = document.getElementById('listArea');
+  const countNum = document.getElementById('countNum');
+
+  async function loadIndex(){
+    const raw = await safeGet('coffee_index');
+    state.entries = raw ? JSON.parse(raw) : [];
+    renderList();
+    loadPhotosLazily();
+    renderTagSuggestions();
+    renderLocationSuggestions();
+  }
+
+  function renderList(){
+    countNum.textContent = state.entries.length;
+    if(state.entries.length === 0){
+      listArea.innerHTML = `<div class="empty-state">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none"><path d="M4 8h13a3 3 0 0 1 0 6h-1" stroke="#b8a98c" stroke-width="1.5" stroke-linecap="round"/><path d="M4 8v7a4 4 0 0 0 4 4h4a4 4 0 0 0 4-4V8" stroke="#b8a98c" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <div>まだ記録がありません。<br>最初の一杯を記録しましょう。</div>
+      </div>`;
+      return;
+    }
+    listArea.innerHTML = '<div class="entries" id="entriesList"></div>';
+    const list = document.getElementById('entriesList');
+    state.entries.forEach(entry=>{
+      const el = document.createElement('div');
+      el.className = 'entry';
+      el.dataset.id = entry.id;
+      const dateLabel = formatDate(entry.date);
+      el.innerHTML = `
+        ${entry.hasPhoto
+          ? `<img class="entry-photo" id="photo-${entry.id}" alt="${escapeHtml(entry.shop)}の写真">`
+          : `<div class="entry-photo placeholder">${cupIcon()}</div>`}
+        <div class="entry-body">
+          <div class="entry-top">
+            <div class="entry-shop">${escapeHtml(entry.shop)}</div>
+            <div class="entry-date">${dateLabel}</div>
+          </div>
+          ${(entry.location || entry.roast) ? `<div class="entry-meta">
+            ${entry.location ? `<div class="entry-location"><svg viewBox="0 0 24 24" fill="none"><path d="M12 21s7-6.3 7-11.5A7 7 0 0 0 5 9.5C5 14.7 12 21 12 21z" stroke="#c99a4b" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="9.5" r="2.3" stroke="#c99a4b" stroke-width="1.8"/></svg>${escapeHtml(entry.location)}</div>` : ''}
+            ${entry.roast ? `<span class="entry-roast-badge" style="background:${roastColor(entry.roast).bg};color:${roastColor(entry.roast).text}">${escapeHtml(entry.roast)}</span>` : ''}
+          </div>` : ''}
+          <div class="entry-ratings">
+            <div class="mini-rating"><span class="rname">酸味</span><div class="mini-beans">${miniBeans(entry.acidity)}</div></div>
+            <div class="mini-rating"><span class="rname">苦み</span><div class="mini-beans">${miniBeans(entry.bitterness)}</div></div>
+          </div>
+          ${entry.tags && entry.tags.length ? `<div class="entry-tags">${entry.tags.map(t=>`<span class="entry-tag">${escapeHtml(t)}</span>`).join('')}</div>` : ''}
+          ${entry.memo ? `<div class="entry-memo">${escapeHtml(entry.memo)}</div>` : ''}
+        </div>
+        <div class="entry-stamp">${entry.overall}.0</div>
+        <button class="del-btn" data-del="${entry.id}">削除</button>
+      `;
+      list.appendChild(el);
+    });
+
+    list.querySelectorAll('[data-del]').forEach(btn=>{
+      btn.addEventListener('click', ()=> deleteEntry(btn.dataset.del));
+    });
+  }
+
+  function cupIcon(){
+    return `<svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 8h13a3 3 0 0 1 0 6h-1" stroke="#5b4c3c" stroke-width="1.5" stroke-linecap="round"/><path d="M4 8v7a4 4 0 0 0 4 4h4a4 4 0 0 0 4-4V8" stroke="#5b4c3c" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+  }
+
+  function escapeHtml(str){
+    return String(str||'').replace(/[&<>"']/g, s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+  }
+  function formatDate(iso){
+    if(!iso) return '';
+    const [y,m,d] = iso.split('-');
+    return `${y}.${m}.${d}`;
+  }
+
+  async function loadPhotosLazily(){
+    state.entries.forEach(async (entry)=>{
+      if(!entry.hasPhoto) return;
+      const dataUrl = await safeGet('coffee_photo_' + entry.id);
+      if(dataUrl){
+        const img = document.getElementById('photo-' + entry.id);
+        if(img) img.src = dataUrl;
+      }
+    });
+  }
+
+  // ---- Save new entry ----
+  const saveBtn = document.getElementById('saveBtn');
+  const shopInput = document.getElementById('shopInput');
+  const memoInput = document.getElementById('memoInput');
+
+  saveBtn.addEventListener('click', async ()=>{
+    const shop = shopInput.value.trim();
+    if(!shop){
+      shopInput.focus();
+      shopInput.style.borderColor = '#a94d3f';
+      return;
+    }
+    if(state.saving) return;
+    state.saving = true;
+    saveBtn.disabled = true;
+    saveBtn.textContent = '記録中…';
+
+    const id = 'e' + Date.now() + Math.random().toString(36).slice(2,7);
+    const entry = {
+      id,
+      shop,
+      date: dateInput.value || today.toISOString().slice(0,10),
+      location: locationInput.value.trim(),
+      roast: state.roast,
+      acidity: state.ratings.acidity,
+      bitterness: state.ratings.bitterness,
+      overall: state.ratings.overall,
+      tags: state.tags.slice(),
+      memo: memoInput.value.trim(),
+      hasPhoto: !!state.photoDataUrl
+    };
+
+    state.entries.unshift(entry);
+    const ok = await safeSet('coffee_index', JSON.stringify(state.entries));
+    if(state.photoDataUrl){
+      await safeSet('coffee_photo_' + id, state.photoDataUrl);
+    }
+
+    if(!ok){
+      listArea.insertAdjacentHTML('afterbegin', '<div class="loading">保存に失敗しました。もう一度お試しください。</div>');
+    }
+
+    // reset form
+    shopInput.value = '';
+    shopInput.style.borderColor = '';
+    memoInput.value = '';
+    locationInput.value = '';
+    showGeoMsg('');
+    state.tags = [];
+    renderSelectedTags();
+    state.roast = '';
+    buildRoastPicker();
+    state.ratings = { acidity:0, bitterness:0, overall:0 };
+    document.querySelectorAll('.beans').forEach(el => buildBeanPicker(el, el.dataset.rating));
+    state.photoDataUrl = null;
+    photoInput.value = '';
+    renderPhotoPreview();
+    dateInput.value = today.toISOString().slice(0,10);
+
+    renderList();
+    loadPhotosLazily();
+    renderTagSuggestions();
+    renderLocationSuggestions();
+
+    state.saving = false;
+    saveBtn.disabled = false;
+    saveBtn.textContent = '記録する';
+  });
+
+  async function deleteEntry(id){
+    state.entries = state.entries.filter(e => e.id !== id);
+    await safeSet('coffee_index', JSON.stringify(state.entries));
+    await safeDelete('coffee_photo_' + id);
+    renderList();
+    renderTagSuggestions();
+    renderLocationSuggestions();
+  }
+
+  renderPhotoPreview();
+  loadIndex();
+})();
+</script>
+</body>
+</html>
